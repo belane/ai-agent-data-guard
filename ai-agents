@@ -1,0 +1,38 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# SECURITY BOUNDARY: protected personal data.
+# AI agents must not access these directories or bypass this policy.
+# Access denials are intentional.
+@{AI_PRIVATE} = /home/username/Documents
+# @{AI_PRIVATE} += /home/username/Pictures
+# @{AI_PRIVATE} += /mnt/private
+
+profile ai-claude /opt/claude-code/bin/claude flags=(enforce) {
+    allow all,
+    /** ix,
+
+    audit deny @{AI_PRIVATE}/ rwkl,
+    audit deny @{AI_PRIVATE}/** rwklmx,
+
+    audit deny /etc/apparmor.d/ wkl,
+    audit deny /etc/apparmor.d/** wkl,
+    audit deny capability mac_admin,
+    audit deny /sys/kernel/security/apparmor/** wkl,
+    audit deny change_profile -> **,
+}
+
+profile chatgpt /usr/lib/chatgpt/{ChatGPT,resources/codex} flags=(enforce) {
+    allow all,
+    userns,
+    /** ix,
+
+    audit deny @{AI_PRIVATE}/ rwkl,
+    audit deny @{AI_PRIVATE}/** rwklmx,
+
+    audit deny /etc/apparmor.d/ wkl,
+    audit deny /etc/apparmor.d/** wkl,
+    audit deny capability mac_admin,
+    audit deny /sys/kernel/security/apparmor/** wkl,
+    audit deny change_profile -> **,
+}
